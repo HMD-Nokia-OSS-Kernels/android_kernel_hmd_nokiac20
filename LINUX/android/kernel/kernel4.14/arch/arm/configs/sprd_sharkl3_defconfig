@@ -58,6 +58,7 @@ CONFIG_AUDIT_TREE=y
 
 CONFIG_HWINFO_SUPPORT=y
 CONFIG_CUSTOM_HWINFO=y
+CONFIG_TOUCHPANEL_CHARGE_NOISE=y
 
 #
 # IRQ subsystem
@@ -368,7 +369,9 @@ CONFIG_IOSCHED_CFQ=y
 CONFIG_CFQ_GROUP_IOSCHED=y
 CONFIG_DEFAULT_CFQ=y
 # CONFIG_DEFAULT_NOOP is not set
-CONFIG_DEFAULT_IOSCHED="cfq"
+#Redmine 65675 MNT-680 Global [Preformance] modify cfq to noop for improve IO perf by wy begin
+CONFIG_DEFAULT_IOSCHED="noop"
+#Redmine 65675 MNT-680 Global [Preformance] modify cfq to noop for improve IO perf by wy end
 CONFIG_MQ_IOSCHED_DEADLINE=y
 CONFIG_MQ_IOSCHED_KYBER=y
 # CONFIG_IOSCHED_BFQ is not set

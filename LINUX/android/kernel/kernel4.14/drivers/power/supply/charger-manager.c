@@ -29,7 +29,11 @@
 #include <linux/sysfs.h>
 #include <linux/of.h>
 #include <linux/thermal.h>
-
+/*[COMMON]ODM add for ilitek touchpanel charge noise config begin QJK*/
+#ifdef CONFIG_TOUCHPANEL_CHARGE_NOISE
+#include <hwinfo/cus_notifier.h>
+#endif
+/*[COMMON]ODM add for ilitek touchpanel charge noise config end QJK*/
 /*
  * Default termperature threshold for charging.
  * Every temperature units are in tenth of centigrade.
@@ -2540,7 +2544,11 @@ static void misc_event_handler(struct charger_manager *cm,
 		ret = get_charger_type(cm, &cm->desc->charger_type);
 		if (ret)
 			return;
-
+		/*[COMMON]ODM add for ilitek touchpanel charge noise config begin QJK*/
+		#ifdef CONFIG_TOUCHPANEL_CHARGE_NOISE
+        cable_notifier_call_chain(1,NULL);
+        #endif
+		/*[COMMON]ODM add for ilitek touchpanel charge noise config end QJK*/
 		switch (cm->desc->charger_type) {
 		case POWER_SUPPLY_USB_TYPE_DCP:
 			cm->desc->jeita_tab =
@@ -2593,6 +2601,11 @@ static void misc_event_handler(struct charger_manager *cm,
 		}
 	} else {
 		try_charger_enable(cm, false);
+		/*[COMMON]ODM add for ilitek touchpanel charge noise config begin QJK*/
+		#ifdef CONFIG_TOUCHPANEL_CHARGE_NOISE
+		cable_notifier_call_chain(0,NULL);
+		#endif
+		/*[COMMON]ODM add for ilitek touchpanel charge noise config end QJK*/
 		cancel_delayed_work_sync(&cm_monitor_work);
 		_cm_monitor(cm);
 
@@ -2676,6 +2689,11 @@ static int charger_get_property(struct power_supply *psy,
 	int chg_cur = 0;
 	int ret = 0;
 	int i;
+/*added by huangwenjian for system can boot normally at 0% battery when charging 20210315 begin*/ 	
+#ifdef CONFIG_CHARGER_BQ2560X	
+	int batt_uV = 0;
+#endif	
+/*added by huangwenjian for system can boot normally at 0% battery when charging 20210315 end*/ 
 
 	switch (psp) {
 	case POWER_SUPPLY_PROP_STATUS:
@@ -2749,6 +2767,11 @@ static int charger_get_property(struct power_supply *psy,
 			val->intval = POWER_SUPPLY_CAPACITY_LEVEL_FULL;
 			break;
 		}
+/*added by huangwenjian for system can boot normally at 0% battery when charging 20210315 begin*/ 		
+#ifdef CONFIG_CHARGER_BQ2560X			
+		get_batt_uV(cm, &batt_uV);
+#endif
+/*added by huangwenjian for system can boot normally at 0% battery when charging 20210315 end*/ 
 		val->intval = DIV_ROUND_CLOSEST(cm->desc->cap, 10);
 		if (val->intval > 100)
 			val->intval = 100;
@@ -2763,6 +2786,12 @@ static int charger_get_property(struct power_supply *psy,
 			val->intval = POWER_SUPPLY_CAPACITY_LEVEL_NORMAL;
 		else if (val->intval > CM_CAPACITY_LEVEL_CRITICAL)
 			val->intval = POWER_SUPPLY_CAPACITY_LEVEL_LOW;
+/*added by huangwenjian for system can boot normally at 0% battery when charging 20210315 begin*/ 			
+#ifdef CONFIG_CHARGER_BQ2560X				
+        else if (is_charging(cm) && batt_uV > 3400000)
+            val->intval = POWER_SUPPLY_CAPACITY_LEVEL_NORMAL;	
+#endif      
+/*added by huangwenjian for system can boot normally at 0% battery when charging 20210315 end*/  	
 		else
 			val->intval = POWER_SUPPLY_CAPACITY_LEVEL_CRITICAL;
 		break;

@@ -30,4 +30,9 @@ config CUSTOM_CHARGE_SUPPORT
 	help
 	  Custom charge driver support.
 
+config TOUCHPANEL_CHARGE_NOISE
+    config TOUCHPANEL_CHARGE_NOISE
+	bool "Enable touchpanel charge noise interface"
+	help
+	  If enabled, set notifier from kernel to module
 endif # HWINFO_SUPPORT

@@ -11,6 +11,10 @@
 #include "sprd-sound-sharkl.dtsi"
 #include <dt-bindings/thermal/thermal.h>
 #include <dt-bindings/gpio/gpio.h>
+#include "lcd/lcd_ft8006s_ctc_mipi_hdp_se655.dtsi"
+#include "lcd/lcd_ft8006s_sharp_mipi_hdp_se655.dtsi"
+#include "lcd/lcd_ft8006s_sharp2_mipi_hdp_se655.dtsi"
+#include "lcd/lcd_nt36525b_sharp_mipi_hdp_se655.dtsi"
 
 / {
 	aliases {
@@ -256,7 +260,7 @@
 		};
 
 		tos_reserved: tos-mem@94040000 {
-			reg = <0x94040000 0x01fc0000>;
+			reg = <0x94040000 0x008c0000>;
 		};
 
 		logo_reserved: logobuffer@9e000000 {
@@ -312,6 +316,7 @@
 	extcon_gpio: extcon-gpio {
 		compatible = "linux,extcon-usb-gpio";
 		vbus-gpio = <&pmic_eic 0 GPIO_ACTIVE_HIGH>;
+		id-gpio = <&eic_debounce 4 GPIO_ACTIVE_HIGH>;//GPIO126
 	};
 
 	ipi: interrupt-controller {
@@ -349,7 +354,7 @@
 &sdio0 {
 	sprd,sdr104-dly = <0x7f 0xd1 0xd1 0xd1>;
 	sprd,sdr50-dly = <0x7f 0xff 0xff 0xff>;
-	sprd,sdhs-dly = <0x92 0x91 0x7f 0x7f>;
+	sprd,sdhs-dly = <0x7f 0x23 0x22 0x22>;
 	vmmc-supply = <&vddsdcore>;
 	vqmmc-supply = <&vddsdio>;
 	voltage-ranges = <3000 3000>;
@@ -388,6 +393,11 @@
 	status = "okay";
 };
 
+&pmic_flash {
+   flash-idx = <1>;
+   status = "okay";
+};
+
 &sprd_audio_codec_ana {
 	status = "okay";
 	digital-codec = <&sprd_audio_codec_dig>;
@@ -395,10 +405,14 @@
 
 &sprd_headset {
 	status = "okay";
+	sprd,spk-route-hp;
 };
 
 &sound_vbc_r1p0v3_sprd_codec {
 	status = "okay";
+	/*ext_control_type, hook selection, mode, gpio share*/
+	sprd,spk-ext-pa-info = <0 0 3 0>;
+	sprd,spk-ext-pa-gpio = <&ap_gpio 156 0>;
 };
 
 &sound_sprd_ap_alliis {
@@ -458,7 +472,7 @@
 
 &dphy {
 	status = "okay";
-	sprd,ulps-disabled;
+	//sprd,ulps-disabled;
 };
 
 &spi0 {
